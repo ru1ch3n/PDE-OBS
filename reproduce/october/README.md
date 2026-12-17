@@ -167,16 +167,61 @@ several trainings sharing one GPU; the campaign ran on H200 / B40 GPUs with PyTo
 retrain with its recipe run and the same `--set`, for example `--run P4__poisson__ell009__fno__U256__s1101 --set
 v4_norm=train_scalar --checkpoint october2026/retrains/P4n__poisson__ell009__fno__U256__s1101/weights.pt`.
 
-**Deposit inventory.** `hf_inventory.py` lists both repositories at a pinned commit (every path with its size, LFS flag
+**Deposit inventory.** `hf_inventory.py` lists the dataset and model repositories and the excluded-checkpoint archive
+`ru1ch3n/PDE-OBS-excluded-checkpoints` at pinned commits (every path with its size, LFS flag
 and digest), reconciles every manifest they hold by the rules of its schema and writes
 `results/public_deposits/hf_inventory/` (the inventory CSVs, `summary.json`, `reconciliation.json`,
 `release_bindings.json`):
 
 ```bash
-python reproduce/october/hf_inventory.py --dataset-revision <commit> --model-revision <commit> --out <dir>
+python reproduce/october/hf_inventory.py --dataset-revision <commit> --model-revision <commit> --excluded-revision <commit> --out <dir>
 ```
 
 `--offline --cache-dir <dir>` repeats a reconciliation from a cache, `--no-fetch` skips the download of the regular
 files whose digests the manifests record, and the exit code is 1 when a problem is found. The run of 2026-10-28 at
 dataset commit `2f76db9` and model commit `ab1197f` found every manifest entry present with its recorded digest and
 size; [Public release](../../docs/public_release.md) reports it.
+
+# Information analysis of the observation layouts
+
+`analyze_information.py` measures, for every record of the four static V2 slices (Poisson and Darcy, medium and rough)
+and every view, how well the sensor layout covers the field and how much of the training-prior variance it resolves,
+and relates both to the recovery errors of the classical references and of the October networks. No network is
+trained: the networks are the published October checkpoints, replayed on the analysis masks. The measures are in
+`pdeobs.revision.information`; masks, covariance rule and scorer are the October ones.
+
+- Coverage of a layout over the evaluation region: `q2` (mean squared distance to the nearest sensor), the largest
+  hole, the median and 90th-percentile nearest distance; torus distance for periodic families; a known Dirichlet ring
+  only in the separate `*_with_boundary` columns.
+- Information at the fixed diagnostic noise sigma = 0.01 s_train (s_train: standard deviation of the training values
+  of the slice): prior risk, posterior risk on the 2048 retained training modes, `information_fraction` =
+  1 - posterior / prior, the noiseless pseudoinverse limit with its numerical rank, and the variance outside the
+  retained modes as `tail_variance`.
+- Errors on the same masks: covariance under the October rule, covariance at the diagnostic noise with the same noise
+  values (`pdeobs.revision.information.noise_field`), pseudoinverse covariance, interpolation, nearest fill, gappy POD,
+  and the replayed networks.
+
+Steps, in this order; every step writes under `--out`:
+
+```bash
+python reproduce/october/analyze_information.py fit --data-root <V2 store> --repo . --out <dir>
+python reproduce/october/analyze_information.py slice --pde poisson --ell ell0025 --parts validation test --data-root <V2 store> --repo . --out <dir> --procs 8
+python reproduce/october/analyze_information.py mono --pde poisson --ell ell0025 --data-root <V2 store> --repo . --out <dir> --procs 8
+python reproduce/october/analyze_information.py neural --run V4C__poisson__ell0025__fno__U256__s1101 --suite val7 --data-root <V2 store> --models-root <October weights> --repo . --out <dir> --device cuda
+python reproduce/october/analyze_information.py train --per-record-root <october2026/results> --repo . --out <dir>
+python reproduce/october/analyze_information.py analyze --per-record-root <october2026/results> --repo . --out <dir>
+```
+
+| Step | Output |
+|---|---|
+| `fit` | `basis/<pde>_<ell>.npz` (training covariance, 2048 modes), `fit.json` |
+| `slice` | `tableA_<pde>_<ell>_<part>.csv.gz` (coverage and information per record and view), `tableB_<pde>_<ell>_<part>.csv.gz` (classical errors per record and view), `slice_<pde>_<ell>.json`, `frozen_definition.json` |
+| `mono` | nested layouts U64 to U4096 within each of reps 0-2 on 300 test parents of Poisson rough and Darcy rough: `mono_tableA_*`, `mono_tableB_*`, `mono_<pde>_<ell>.json` |
+| `neural` | `neural/<suite>__<run>.csv.gz` and `.json` (suite `val7`: the seven views on the validation parents; `mono`: the nested layouts) |
+| `train` | `train_deploy.csv.gz`, `train_deploy.json`: deployment risk of each training layout over U256 / C256 / L256 from the October per-record errors |
+| `analyze` | `analysis.json`, `summary_geo_cov.csv`, `summary_fixed_k.csv`, `tableB_neural_<pde>_<ell>_test.csv.gz`, `table_info_*.tex`, `figure_info_*.pdf` / `.png` |
+
+`<V2 store>` and `<October weights>` are the dataset and model folders of the replay (path C above); `<october2026/results>`
+is the results folder of the dataset repository (`part-A/update_20261021/per_record/v2eval7.csv.gz` and its part-B
+counterpart). The noise values and the parent subsets are seeded by `information.info_seed` (definition in
+`INFO_SEED_DEFINITION`). Checks: `python -m pytest tests/test_revision_information.py`.

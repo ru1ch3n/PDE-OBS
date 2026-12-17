@@ -1,6 +1,6 @@
 {
  "schema": "pdeobs-release-bindings/v2",
- "generated_utc": "2026-10-28T09:11:33Z",
+ "generated_utc": "2026-11-03T08:26:42Z",
  "repositories": {
   "dataset": {
    "repo": "ru1ch3n/PDE-OBS",
@@ -122,10 +122,33 @@
      "schema": "scrub_model"
     }
    }
+  },
+  "excluded": {
+   "repo": "ru1ch3n/PDE-OBS-excluded-checkpoints",
+   "commit": "76753bdbf660a0e0d3671f2481e7ce6052a44e19",
+   "requested_revision": "76753bdbf660a0e0d3671f2481e7ce6052a44e19",
+   "last_modified": "2026-11-03T04:20:20.000Z",
+   "listed_utc": "2026-11-03T08:21:19Z",
+   "files": 1395,
+   "bytes": 3594353980,
+   "lfs_files": 496,
+   "inventory": {
+    "file": "inventory_excluded_76753bd.csv.gz",
+    "csv_sha256": "c1f8bd1b7b213a788560ee3a1c7e77b5d22de066a45d39c7ba9403c27b2d33e7",
+    "gz_sha256": "a90feb0108205df92330b604839af079a20088f48c7460798cdade0fcabb2ad5",
+    "rows": 1395
+   },
+   "manifests": {
+    "manifest.json": {
+     "sha256": "23439f7ef40a15e21a5050c18a448f2bf52a182b0f89dbdaf12ca53951a34435",
+     "bytes": 261658,
+     "schema": "excluded"
+    }
+   }
   }
  },
  "code_repository": {
-  "git_head": "6b063cd32945a5badae53fa09fc28d0ff98706de",
+  "git_head": null,
   "results_files": {
    "runs_long.part-A.csv": {
     "october2026/results/part-A/manifest.part-A.json": {
@@ -202,6 +225,7 @@
  },
  "problems": {
   "dataset": {},
-  "model": {}
+  "model": {},
+  "excluded": {}
  }
 }

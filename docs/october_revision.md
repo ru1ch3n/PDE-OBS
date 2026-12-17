@@ -156,6 +156,7 @@ over three training seeds, unless stated otherwise.
 | V2 data, confirmation set, per-record errors | `huggingface.co/datasets/ru1ch3n/PDE-OBS`, directory `october2026/` |
 | Weights of the 663 scored October runs | `huggingface.co/ru1ch3n/PDE-OBS`, directory `october2026/models/` |
 | Weights of the ten completed path D retrains (Poisson medium U256, P4n included) | `huggingface.co/ru1ch3n/PDE-OBS`, directory `october2026/retrains/` |
+| Checkpoints of the 448 runs the release excluded on purpose (development screens, superseded plan blocks, failed and voided attempts; no score in the tables), each with its exclusion class, ledger status and failure record | `huggingface.co/ru1ch3n/PDE-OBS-excluded-checkpoints` (root `manifest.json`) |
 
 ## Final analyses (E1-E6, 2026-10-16 to 2026-10-20)
 

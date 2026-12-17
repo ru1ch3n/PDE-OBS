@@ -110,9 +110,31 @@ per slice were re-solved on a finer route (final analysis E3,
 `results/revision_october/final_analyses/e3_stored_vs_finer_targets.json`) and the resolution study N8 trains at
 64^2 / 128^2 / 256^2; see [The October 2026 revision](october_revision.md).
 
-## Inventory at pinned commits (2026-10-28)
+**Excluded checkpoints are archived, not scored (2026-11-02).** The 448 training runs that the October release excluded
+on purpose (128 development screens, 266 superseded plan blocks of the earlier plan stages H2 / H3 / H5 / H7 / P2, 34 failed
+trainings, 8 pipeline checks and 12 pre-campaign experiments) are archived in the companion model repository
+`ru1ch3n/PDE-OBS-excluded-checkpoints` (commit `76753bd`): per run a weights-only `weights.pt` in the format of the October
+models (plus the intermediate `weights_dev_ep<N>.pt` files a development run kept), `model.json` with the exclusion class,
+the queue-ledger status, the de-identified failure record and the original and released SHA-256, and `history.json`;
+`manifest.json` at the repository root lists every file with its digest and the four voided attempts whose checkpoint files
+were truncated and are therefore not included. None of these checkpoints contributes a score to the result tables (the
+failed attempts appear there as failure rows only); the archive completes the campaign's record.
 
-`reproduce/october/hf_inventory.py` lists both repositories at a pinned commit through the Hub API (every path with
+**November 2026 deposits (2026-12-17).** The models of the November 2026 studies are under `november2026/` of
+`ru1ch3n/PDE-OBS`: run-level weights-only models (`models/<collection>/<run_id>/`: STATIC-5, FORECAST-5, the PDE-FIND
+five-family baselines, REAL-5, four normaliser retrains; `models/deepjeb/`: the DeepJEB demo) and the result-level models
+(`results/`: SDIFT, RINO, PDE-FIND encoders, KS controls), listed with their SHA-256 and size in
+`models_manifest.part-<X>.json`, one per upload part. Their development screens are under `november2026/` of
+`ru1ch3n/PDE-OBS-excluded-checkpoints` (`manifest.november2026.part-<X>.json`). The generated native 1-D
+Kuramoto-Sivashinsky data is `november2026/ks1d/` of the dataset `ru1ch3n/PDE-OBS` (`data_manifest.part-A.json`). After
+the upload every file was checked against its manifest without credentials (LFS SHA-256 or git blob id and size). The
+pinned-commit inventory below predates these deposits; the part manifests are their record. Third-party data (RPB,
+RealPDEBench, DeepJEB) is not redistributed: download it from its source and convert it with the benchmark code;
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and the repository cards name each source and licence.
+
+## Inventory at pinned commits (2026-10-28; archive 2026-11-03)
+
+`reproduce/october/hf_inventory.py` lists the three public repositories at pinned commits through the Hub API (every path with
 its size, its LFS flag and its SHA-256, or the git blob identifier of a file stored outside LFS), reconciles every
 manifest a repository holds with that listing by the rules of the manifest's schema, and writes
 `results/public_deposits/hf_inventory/`: the inventory CSVs, `summary.json`, `reconciliation.json` and
@@ -122,6 +144,7 @@ manifest a repository holds with that listing by the rules of the manifest's sch
 |---|---|---:|---:|---:|---|
 | dataset `ru1ch3n/PDE-OBS` | `2f76db9` (2026-10-27) | 58,441 | 287,353,808,021 | 9,770 | `release_manifest.json`, `release_manifest_full.json`, `scrub-manifest.json`, `october2026/data_manifest.part-{1,2}.json`, the results manifests of parts A and B and their `update_20261021/export_manifest.json` |
 | model `ru1ch3n/PDE-OBS` | `ab1197f` (2026-10-21) | 8,501 | 17,731,853,244 | 1,114 | `models_manifest.cluster-{A,B,C}.json`, `scrub-manifest.json`, `october2026/models_manifest.part-{1,2,3}.json`, `october2026/retrains/manifest.json` |
+| archive `ru1ch3n/PDE-OBS-excluded-checkpoints` | `76753bd` (2026-11-02; listed 2026-11-03) | 1,395 | 3,594,353,980 | 496 | `manifest.json` |
 
 **Dataset.** Every entry of the nine manifests is present at its path with the recorded size, and every recorded
 digest equals the repository's: 23,546 entries over 19,850 distinct files (280.7 GB), the LFS digests taken from the
@@ -143,7 +166,13 @@ their weights digest verified and their records present. The 2,366 files rewritt
 (`scrub-manifest.json`) are present. The files no manifest lists are the eight manifests and the two card files;
 nothing else.
 
-`release_bindings.json` binds the two commits, their file counts and bytes, the digest of every manifest and of both
+**Archive.** The 1,395 files of `ru1ch3n/PDE-OBS-excluded-checkpoints` at `76753bd`: the 1,392 entries of its root
+`manifest.json` are all present with the recorded size and every recorded digest equals the repository's (496 LFS weights files
+through the Hub's records, 896 JSON records hashed after download); the four runs the manifest declares `not_included` are
+absent; its counts by class and by cohort agree with its entries. The files no manifest lists are the manifest itself, the card
+and `.gitattributes` (3 files). The run of 2026-11-03 listed this repository only and kept the records of the two others.
+
+`release_bindings.json` binds the three commits, their file counts and bytes, the digest of every manifest and of the three
 inventory files, and the result files of this repository (recorded and checkout digests with row counts) in one
 record. No problem was found.
 

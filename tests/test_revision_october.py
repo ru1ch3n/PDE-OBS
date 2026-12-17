@@ -444,7 +444,7 @@ def test_hf_inventory_listing_and_reconciliation_logic(tmp_path):
     spec = importlib.util.spec_from_file_location("hf_inventory_for_tests", path)
     hi = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hi)
-    A, B, C, M, Q, W, X = "a" * 64, "b" * 64, "c" * 64, "d" * 64, "e" * 64, "f" * 64, "0" * 64
+    A, B, C, M, Q, W, X, Y = "a" * 64, "b" * 64, "c" * 64, "d" * 64, "e" * 64, "f" * 64, "0" * 64, "2" * 64
     pages = {
         "https://huggingface.co/api/datasets/x/y/tree/deadbee?recursive=true&expand=true": (
             [{"type": "directory", "path": "data"},
@@ -475,7 +475,8 @@ def test_hf_inventory_listing_and_reconciliation_logic(tmp_path):
             f("october2026/results/part-B/update/export_manifest.json", 2), f("october2026/results/part-B/update/classical_long.csv.gz", 8, C),
             f("models/cluster-A/pde/m/view/checkpoints/last.pt", 9, W), f("models/cluster-A/pde/m/view/completion.json", 7),
             f("october2026/models/V4C/R__s1/weights.pt", 11, X), f("october2026/models/V4C/R__s1/model.json", 4),
-            f("october2026/retrains/present/weights.pt", 11, X), f("README.md", 1)]
+            f("october2026/retrains/present/weights.pt", 11, X), f("README.md", 1),
+            f("H2/run1/weights.pt", 13, Y), f("H2/run1/model.json", 3), f("manifest.json", 2)]
     shard_digest = hashlib.sha256(f"v2/view1/high/test/p1.h5 {B}".encode()).hexdigest()
     committed = b"run_id,x\nr1,1\n"
     docs = {
@@ -507,9 +508,16 @@ def test_hf_inventory_listing_and_reconciliation_logic(tmp_path):
         "october2026/retrains/manifest.json": {
             "format": "pdeobs-october2026-retrains-manifest/1", "models": [],
             "not_published": [{"name": "failed", "status": "failed"}, {"name": "present", "status": "failed"}]},
+        "manifest.json": {
+            "format": "pdeobs-october2026-excluded-checkpoints/1", "n_runs": 1, "n_runs_considered": 2, "n_not_included": 1,
+            "by_class": {"superseded_plan_block": 1}, "by_cohort": {"H2": 1},
+            "runs": [{"cohort": "H2", "run_id": "run1", "exclusion_class": "superseded_plan_block",
+                      "files": {"weights.pt": {"sha256": Y, "bytes": 13}, "model.json": {"sha256": M, "bytes": 3}}}],
+            "not_included": [{"run_id": "void1", "cohort": "P4", "reason": "unreadable checkpoint", "detail": []}]},
     }
     manifests = {p: hi.manifest_entries(d, p) for p, d in docs.items()}
-    assert [m["schema"] for m in manifests.values()] == ["release", "scrub_dataset", "data", "results", "export", "cluster_models", "october_models", "retrains"]
+    assert [m["schema"] for m in manifests.values()] == ["release", "scrub_dataset", "data", "results", "export", "cluster_models", "october_models", "retrains",
+                                                         "excluded"]
     code_root = tmp_path / "checkout"
     (code_root / "results" / "revision_october").mkdir(parents=True)
     (code_root / "results" / "revision_october" / "runs_long.part-B.csv").write_bytes(committed)
@@ -532,7 +540,10 @@ def test_hf_inventory_listing_and_reconciliation_logic(tmp_path):
     assert om["digest_verified"] == 1 and om["listed_without_digest"] == 1 and om["not_in_this_part"]["missing_everywhere"] == ["R__s2"]
     rt = r["october2026/retrains/manifest.json"]
     assert rt["absent_ok"] == 1 and rt["absent_present_count"] == 1 and rt["absent_present"][0]["entry"] == "present"
-    assert rec["covered_files"] == 10 and rec["uncovered"]["sidecar"]["files"] == 1 and rec["uncovered"]["manifest"]["files"] == 2
+    exc = r["manifest.json"]
+    assert exc["present"] == 2 and exc["digest_verified"] == 1 and exc["digest_unverified"] == ["run1/model.json"] and exc["absent_ok"] == 1
+    assert exc["inconsistent"] == [] and exc["missing_count"] == 0
+    assert rec["covered_files"] == 12 and rec["uncovered"]["sidecar"]["files"] == 1 and rec["uncovered"]["manifest"]["files"] == 3
     assert rec["uncovered_other_paths"] == ["october2026/retrains/present/weights.pt"] and rec["uncovered"]["card_or_doc"]["files"] == 1
     p = hi.problems(rec)
     assert set(p) == {"models_manifest.cluster-A.json", "october2026/models_manifest.part-1.json", "october2026/retrains/manifest.json"}
@@ -549,5 +560,16 @@ def test_hf_inventory_listing_and_reconciliation_logic(tmp_path):
     cf = hi.check_code_file(str(code_root), entry, cur)
     assert cf["status"].startswith("superseded") and cf["checkout_manifest"]["updates"] == ["update_x"]
     assert hi.manifest_entries({"rewritten_files": ["models/x/y.json"]}, "scrub-manifest.json")["schema"] == "scrub_model"
+    # the archive manifest's aggregate fields are recomputed from its entries; a disagreement is a problem of that manifest
+    bad = hi.manifest_entries({"format": "pdeobs-october2026-excluded-checkpoints/1", "n_runs": 2, "by_cohort": {"H2": 1},
+                               "runs": [{"cohort": "H2", "run_id": "r", "exclusion_class": "x", "files": {}}], "not_included": []}, "manifest.json")
+    assert [x["field"] for x in bad["inconsistent"]] == ["n_runs"]
+    assert hi.problems(hi.reconcile([], {"manifest.json": bad}))["manifest.json"] == {"inconsistent": 1}
+    assert hi.api_kind("excluded") == "models" and hi.classify("manifest.json") == "manifest" and hi.classify("H2/run1/model.json") == "other"
+    assert hi.classify("x/manifest.json") == "other"          # only the repository root manifest of the archive, never a nested one
+    # a run over a subset of the repositories keeps the other repositories' records
+    (tmp_path / "summary.json").write_text(json.dumps({"dataset": {"files": 1}, "model": {"files": 2}, "extra": 1}))
+    assert hi.merge_kinds(str(tmp_path / "summary.json"), {"excluded": {"files": 3}}) == {"dataset": {"files": 1}, "model": {"files": 2}, "excluded": {"files": 3}}
+    assert hi.merge_kinds(str(tmp_path / "none.json"), {"model": {"files": 4}}) == {"model": {"files": 4}}
     assert hi.classify("README.md") == "card_or_doc" and hi.classify("data/x.sha256") == "sidecar" and hi.classify("october2026/v2/a.h5") == "other"
     assert hi.classify("october2026/retrains/manifest.json") == "manifest" and hi.classify("data/a/shard_00000.manifest.json") == "sidecar"

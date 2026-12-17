@@ -1,0 +1,120 @@
+{
+ "schema": "pdeobs-bench-fragment/1",
+ "part": "p3a",
+ "title": "pdeobs.bench phase 3a: the October checkpoint loader bench.load (M03 October FNO, M04 Voronoi-CNN; API_COVERAGE_AND_DESIGN.md 3.5 B.load, 3.7 tier P0, 3.8 receipt R05)",
+ "branch": "api-p3a",
+ "base_commit": "ba7517a",
+ "applies_to": ["src/pdeobs/bench/catalog.py", "src/pdeobs/bench/__init__.py", "src/pdeobs/bench/cli.py", "src/pdeobs/bench/methods.py", "docs/bench.md",
+                "tests/test_bench_p2_merge.py"],
+ "merge_rules": [
+  "catalog.py: replace status / status_note / implementation / receipts / receipt_status / source of the cards M03 and M04 (_c(...) calls) with the values below; M04 also takes the licence string below (the upstream README condition repeated); tier, availability, api_today, permissions, cohorts and method_status stay",
+  "catalog.py: receipt_status of M03 and M04 is \"planned (phase-3 cluster checks)\" until R05 has run",
+  "catalog.py: the registry entries method:fno_v2 (M03) and method:voronoi_cnn (M04) follow their component status (bench after the card change; no explicit status needed in _METHOD_STATUS); add their notes below to _METHOD_NOTES",
+  "catalog.py: the module docstring's phase list gains 'phase 3, part A: the October checkpoint loader (bench.load, bench.load_receipts)'",
+  "__init__.py: add 'from . import load' (a module whose call is load(): B.load(key, checkpoint, ...) and B.load.load_run(...) both work). Never 'from .load import load': that would shadow the module and break 'import pdeobs.bench.load as L'. Add 'load' to __all__ and one docstring line",
+  "cli.py: call pdeobs.bench.cli_p3a.add_parsers(sub) after cli_p2a.add_parsers(sub) and, before 'return 1', 'if a.cmd in cli_p3a.COMMANDS: return cli_p3a.dispatch(a)'; add the three command lines to the module docstring",
+  "methods.py (docstring and one message, no behaviour change): 'A general network loader (bench.load) is still planned' -> 'October FNO / Voronoi-CNN checkpoints: bench.load (phase 3a)'; in method(), the BenchContractError text 'a general bench.load / bench.fit is planned' -> 'October checkpoints: bench.load; fitted classical references: bench.classical.fit_reference'",
+  "docs/bench.md: insert the sections of docs/bench_p3a.md at the places named in docs.sections; replace the paragraph 'A general network loader (bench.load) for the October checkpoints is still planned ...' of section 5 by a link to docs/bench_p3a.md; drop 'a general network loader (bench.load) for the October checkpoints (M03, M04)' from the still-planned list of section 8",
+  "tests/test_bench_p2_merge.py: remove M03 and M04 from STAY (they are served after this merge); re-run tests/test_bench_catalog.py (the status counts change: phase2 - 2, bench + 2)",
+  "shared_cards: cards owned by another part or left at their status (M11 existing, O15 part A). Never change their status, receipts or receipt_status from here: append note_append to status_note and apply the listed registry_entries only",
+  "a card listed here and also in another part's fragment: keep the other status when it is 'bench' and this one is not, join the two status notes, take the union of functions and receipts"
+ ],
+ "modules": [
+  {"module": "pdeobs.bench.load", "file": "src/pdeobs/bench/load.py", "components": ["M03", "M04"], "shared_cards": ["M11"]},
+  {"module": "pdeobs.bench.load_receipts", "file": "src/pdeobs/bench/load_receipts.py", "components": ["M03", "M04"], "shared_cards": ["O15"]},
+  {"module": "pdeobs.bench.cli_p3a", "file": "src/pdeobs/bench/cli_p3a.py", "components": ["M03", "M04"]}
+ ],
+ "components": [
+  {"id": "M03", "key": "method:fno_v2", "tier": "P0", "status": "bench", "module": "pdeobs.bench.load",
+   "functions": ["load", "load_run", "load_rev_real", "architecture", "architecture_core", "build", "recipe_for", "method_of_key", "network_fn",
+                 "resolve_fft", "check_inputs", "check_arrays", "predict", "describe", "verify_digest", "models_manifest_digest", "completion_record",
+                 "v4_normaliser_guard", "stats_path", "SOURCES", "pdeobs.bench.load_receipts:replay", "pdeobs.bench.load_receipts:r05_sample",
+                 "pdeobs.bench.load_receipts:tolerance_class", "pdeobs.bench.cli_p3a:dispatch"],
+   "implementation": "pdeobs.bench.load.load",
+   "status_note": "bench.load: B.load('method:fno_v2', checkpoint, recipe=<run id>, expected_sha256= | models_manifest=) or bench.load.load_run(<root>/runs/<run id>) (completion record, identity task, receipt); CompactFNO2d (zero fill + mask + geometry channels; width 32, 12 modes, 4 layers) through revision.models.build_model, the V4 NormWrap with the normaliser guard (buffers equal the frozen records, never recomputed), the rollout wrapper (frames 1-3); fail-closed digest, architecture (strict load), grid, channel, PDE, task and fill checks; fft auto | native | cufft_compat (the cuFFT-compatible CPU option of pdeobs.revision.fftcompat); the REV-REAL 2-channel FNO through bench.load.load_rev_real (a pdeobs.measurements predictor, digest checked); V4-E parameter-channel runs refused (results only); receipt R05 helpers in bench.load_receipts",
+   "receipts": ["R05"], "receipt_status": "planned (phase-3 cluster checks)",
+   "licence": "PDE-OBS own code, MIT (LICENSE); the code licence does not cover data",
+   "source": {"ported_from": "rev8k/evalsuite.py:120-138,155-157 (parent loading: completion status, checkpoint digest, identity task, V4NORM guard, same PDE); supp/train.py:36-41,132-159,359,428-442,495-498; supp/v4norm.py:29-30,80-106; supp/data.py:47-70; rev8k/evalblock.py:44-59; reb/real_study.py:355,359-360; reuses revision/models.py, revision/data.py, revision/fftcompat.py, training.py (_to_tensor, _forward), measurements/predictors.py and realpdebench.py, bench/policies.py, bench/adapters/external.py (sha256 values in pdeobs.bench.load.SOURCES)"}},
+  {"id": "M04", "key": "method:voronoi_cnn", "tier": "P0", "status": "bench", "module": "pdeobs.bench.load",
+   "functions": ["load", "load_run", "load_rev_real", "architecture", "build", "recipe_for", "network_fn", "check_inputs", "check_arrays", "predict",
+                 "verify_digest", "completion_record", "v4_normaliser_guard", "VORONOI_LICENCE", "pdeobs.bench.load_receipts:replay",
+                 "pdeobs.revision.models:VoronoiCNN", "pdeobs.revision.fill:nearest_index"],
+   "implementation": "pdeobs.bench.load.load",
+   "status_note": "bench.load: B.load('method:voronoi_cnn', checkpoint, recipe=<run id>, ...) / load_run(<run dir>); the PyTorch port of kfukami/Voronoi-CNN @99f043dc (pdeobs.revision.models.VoronoiCNN = rev8k/adapters.py H3: 7 hidden 7x7 convolutions with 48 filters + a linear 3x3 output) on the nearest-observation fill (Euclidean on Dirichlet slices, torus on periodic slices; ties to the smallest flat index) + mask + boundary-ring geometry; NormWrap(filled) for RPBn; the rollout wrapper for NS; the REV-REAL 2-channel Voronoi-CNN through load_rev_real; receipt R05",
+   "receipts": ["R05"], "receipt_status": "planned (phase-3 cluster checks)",
+   "licence": "port of kfukami/Voronoi-CNN @99f043dc (Fukami et al., Nature Machine Intelligence 2021): upstream Apache-2.0 LICENSE; the upstream README asks for academic research use only (no commercial use without the authors' permission) - condition repeated here; the PyTorch port is PDE-OBS own code (MIT)",
+   "source": {"upstream": "kfukami/Voronoi-CNN@99f043dc (Voronoi-CNN-ch2Dxysec.py; Apache-2.0)",
+              "ported_from": "rev8k/adapters.py:7-9,22-35,56-101,128-140 (the H3 port; public revision/models.py:27-62,98-118 is the same network and arithmetic); revision/fill.py:24-62 (the pre-locked nearest rule); rev8k/evalsuite.py:120-138; supp/v4norm.py:80-106 (the filled NormWrap)"}}
+ ],
+ "shared_cards": [
+  {"id": "M11", "key": "method:measured_fno", "owner": "phase 1 (existing: pdeobs.measurements, verified by c147)", "module": "pdeobs.bench.load",
+   "functions": ["load_rev_real"],
+   "note_append": "bench.load.load_rev_real verifies the SHA-256 of a REV-REAL checkpoint (its completion record carries none) and returns the pdeobs.measurements TorchFieldPredictor of realpdebench.predictor_from_checkpoint (fft auto = cuFFT-compatible on a CPU for the FNO)",
+   "registry_entries": []},
+  {"id": "O15", "key": "suite:v2eval7", "owner": "p2a", "module": "pdeobs.bench.load_receipts",
+   "functions": ["replay", "r05_sample", "stored_errors", "tolerance_class", "negative_control", "freeze_sample"],
+   "note_append": "network replays of the evaluation plans (receipt R05): bench.load_receipts.replay (plan -> inputs -> bench.load predictor -> rev8k_strict_v1 -> the stored per-record errors, T2-OCT / T3, negative controls)",
+   "registry_entries": []}
+ ],
+ "registry_entries": [
+  {"kind": "methods", "key": "method:fno_v2", "component": "M03", "status": "bench", "method_status": "qualified",
+   "note": "pdeobs.bench.load: B.load('method:fno_v2', ckpt, recipe=<run id>, expected_sha256=...) | load_run(<run dir>); CompactFNO2d + NormWrap + rollout wrapper; fft auto | native | cufft_compat"},
+  {"kind": "methods", "key": "method:voronoi_cnn", "component": "M04", "status": "bench", "method_status": "qualified",
+   "note": "pdeobs.bench.load (nearest-observation fill input); port of kfukami/Voronoi-CNN @99f043dc: Apache-2.0, README asks for academic research use only"}
+ ],
+ "init_exports": {"modules": ["load"], "note": "expose the module as B.load; it is callable (B.load(key, checkpoint, ...) == B.load.load(...)); load_receipts and cli_p3a are not imported eagerly"},
+ "cli": [
+  {"command": "python -m pdeobs.bench load (--recipe RUN_ID --checkpoint F (--sha256 H | --models-manifest F | --unverified) | --run-dir <root>/runs/<run id> [--stats-root R | --no-stats-root]) [--key method:fno_v2|method:voronoi_cnn] [--trust-checkpoint] [--device cpu] [--fft auto|native|cufft_compat] [--v4-record F] [--v4-stats-root R] [--batch 32]",
+   "api": "pdeobs.bench.load.load / load_run", "implementation": "pdeobs.bench.cli_p3a.dispatch"},
+  {"command": "python -m pdeobs.bench load-replay <load options> --suite S --data-root V2 --stored (<root>/runs/<eval id>/eval/<suite> | per_record/<suite>.csv.gz) [--stored-run-id ID] [--noise-record F] [--test-dataset KEY] [--views P:R,...] [--max-records N] [--class auto|T2-OCT|T3] [--trained-device NAME] --out NEW_DIR",
+   "api": "pdeobs.bench.load_receipts.replay", "implementation": "pdeobs.bench.cli_p3a.dispatch"},
+  {"command": "python -m pdeobs.bench r05-sample --runs-long A=results/revision_october/runs_long.part-A.csv --runs-long B=results/revision_october/runs_long.part-B.csv [--exclude RUN_ID] [--out sample.json]",
+   "api": "pdeobs.bench.load_receipts.r05_sample", "implementation": "pdeobs.bench.cli_p3a.dispatch"}
+ ],
+ "docs": {"file": "docs/bench_p3a.md", "merge_into": "docs/bench.md",
+          "sections": [{"from": "Loading October checkpoints", "after": "## 5. Prediction and scoring"},
+                       {"from": "Status of phase 3a", "into": "## 8. Status, limits and what remains"}],
+          "section_7_row": "| 3A | [bench_p3a.md](bench_p3a.md) | `bench.load`, `bench.load_receipts` | M03, M04 (+ M11, O15 notes) | `python -m pdeobs.bench load / load-replay / r05-sample` |"},
+ "tests": [
+  {"file": "tests/test_bench_p3a_load.py", "synthetic": 20, "gated": {}, "needs": "torch (CPU); configs/ of the checkout"},
+  {"file": "tests/test_bench_p3a_receipts.py", "synthetic": 7, "gated": {"results/revision_october in the checkout": "the golden R05 sample of the committed tables"}},
+  {"file": "tests/test_bench_p3a_fragment.py", "synthetic": 3, "gated": {}, "note": "test_fragment_is_applied_after_the_merge fails until this fragment is applied"},
+  {"file": "tests/test_bench_p3a_data.py", "synthetic": 0,
+   "gated": {"PDEOBS_CAMPAIGN_CODE": "rev8k.adapters.VoronoiCNN + supp.v4norm.NormWrap vs bench.load (separate process, <= 1e-6)",
+             "PDEOBS_CAMPAIGN_CODE + PDEOBS_CAMPAIGN_STACK": "the campaign stack's CompactFNO2d inside supp.v4norm.NormWrap vs bench.load",
+             "PDEOBS_BENCH_V2_ROOT + PDEOBS_P3A_CHECKPOINTS": "stored checkpoints: v2eval7 replay on PDEOBS_P3A_MAX_RECORDS records (default 32; PDEOBS_P3A_DEVICE)",
+             "PDEOBS_P3A_RUN_DIRS": "campaign run directories through load_run (+ a 16-record forward with PDEOBS_BENCH_V2_ROOT)",
+             "PDEOBS_BENCH_PIV_STORE + PDEOBS_P3A_REAL_RUNS": "REV-REAL 2-channel checkpoints through load_rev_real"}}
+ ],
+ "tests_to_update": [
+  {"file": "tests/test_bench_p2_merge.py", "change": "STAY: drop 'M03' and 'M04' (status bench after this merge)"},
+  {"file": "tests/test_bench_catalog.py", "change": "re-run; adjust any count of phase2 / bench cards (M03, M04 move to bench)"}
+ ],
+ "sources": [
+  {"path": "src/pdeobs/revision/models.py", "sha256": "a57a5f7580abfab7561aeeac88e336f62850a13e9d5be29462a84aac5a848ea7", "lines": "27-62, 75-95, 98-118"},
+  {"path": "src/pdeobs/revision/data.py", "sha256": "77947d714c965757889b5e2d6a9ef5bbd179d15f5ab0982e29c05aa34db1285b", "lines": "47-67, 181-187"},
+  {"path": "src/pdeobs/revision/fill.py", "sha256": "247fa653f2bdbda0db9b103dfb34734a8e35f99a4374984bb3585535cf7cb53c", "lines": "24-62"},
+  {"path": "src/pdeobs/revision/fftcompat.py", "sha256": "47df834bfc0fea2d42583698163ff99557d5f05107523095a8f5ca54ff8b1879", "lines": "32-63"},
+  {"path": "reproduce/october/replay_inference.py", "sha256": "9af1d28b857f1dbc9f4c3f87470c9730e4ba6740298893b15c563e0afcf92a10", "lines": "62-71, 219-220, 228-233, 250, 255-265"},
+  {"path": "configs/paper/october/recipes.yaml", "sha256": "304bc8268d66b7ac5c32d0eb2d6e28fc7b395e02a6d2cc60cfda78e430327340", "lines": "all"},
+  {"path": "src/pdeobs/training.py", "sha256": "48d421a1729852261b0992db5cbaab764926b862d77e61a8f6bfe249e9a3400d", "lines": "286-311, 509-555"},
+  {"path": "src/pdeobs/measurements/predictors.py", "sha256": "9fd9a7c792b8468979b8b776f57f99b8646756d7df73ad2be92a0a3f7d35a71d", "lines": "138-264"},
+  {"path": "src/pdeobs/measurements/realpdebench.py", "sha256": "5dbe97b3f740384f858c1543107c90b1efe8c56f1fc009426befa24e36ad08b5", "lines": "230-277"},
+  {"path": "src/pdeobs/bench/policies.py", "sha256": "b89393a0962a90d9df37fc3e85640dd500577688ffb8086b0a4c6b8f34239b38", "lines": "269-316, 324-330"},
+  {"path": "src/pdeobs/bench/adapters/external.py", "sha256": "48e22f24dbcfbc2b8eff8234aa13be43e6bfd823df6dc23900beaff280395650", "lines": "95-114, 132-150, 154-184"},
+  {"path": "rev8k/evalsuite.py", "sha256": "b4398d35df1df54e32f088c554a771ec22a6f4e9fcb86873510d1fb6489550b3", "lines": "120-138, 155-157"},
+  {"path": "supp/train.py", "sha256": "208cb43198e4c7905464e41d8426c3330d111cd63934ab575b63c7346261d744", "lines": "36-41, 132-159, 359, 428-442, 495-498"},
+  {"path": "supp/v4norm.py", "sha256": "e4bd84813daf7828f951beb0c931c5eddc0db94d5eed429d3205eb959609ec36", "lines": "29-30, 80-106"},
+  {"path": "supp/data.py", "sha256": "5d78a37ac7407c43fda592996d051bcaa03565c0ee2521f9d3e556c647a0f208", "lines": "47-70, 339-343"},
+  {"path": "rev8k/adapters.py", "sha256": "024fa0263e910f0de473bf628aef76b79742a514be264dfbcbbc202b897d8752", "lines": "7-9, 22-35, 56-101, 128-140"},
+  {"path": "rev8k/evalblock.py", "sha256": "8442612d8adada985520dc7cb434465a561f1735612c9f2118e03ae713217983", "lines": "44-59"},
+  {"path": "reb/real_study.py", "sha256": "7de03fd4fe7a0c9d6a058c43b8b65dc23068d44328ea12649527b7fec703758c", "lines": "355, 359-360"}
+ ],
+ "not_ported": [
+  {"what": "V4-E parameter-channel runs (viscosity slot hidden / supplied)", "why": "bench FieldInputs carry the observed field only; a supplied parameter is P-PARAM information with no bench input slot; revision.data.input_setup refuses it as the public replay does. They stay results-only here"},
+  {"what": "old-data H-block runs (H3 Voronoi-CNN on the paper views, H5 channels)", "why": "no bench input path for the paper views and purged checkpoints; bridge T02 (load_run refuses data != v2)"},
+  {"what": "x5 cohort runs (X5-ST5, X5F) and the P6 / P7 / N8 / V4P6 / V4P7 cohorts by run id", "why": "outside configs/paper/october/recipes.yaml: they load through load_run with their identity task (the x5 identity format is not verified here)"},
+  {"what": "CNO classic and Senseiver", "why": "fail-closed adapters bench.adapters.cno / senseiver (part C); bench.load refuses them with the adapter name"}
+ ],
+ "local_execution": "syntax parse of every new file only (no pytest, no numpy / torch import on the authoring PC)"
+}

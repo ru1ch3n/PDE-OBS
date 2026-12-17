@@ -1,0 +1,126 @@
+{
+ "schema": "pdeobs-bench-fragment/1",
+ "part": "p2c",
+ "branch": "p2c",
+ "base": "3da3696",
+ "summary": "Phase 2 part C: fail-closed adapters cno_classic (M05) and senseiver_v2 (M06) with the pinned-checkout verifier; the internal campaign bridge (tier B); RINO v1 / v2 as a labelled adaptation (M07); the SDIFT results reader and plugin protocol (F05); analyses SUB (A04), OVERLAP (A05), INFO-EXT / INFO-fix (A02), E1 (A07), E2 (A08), E5 (F10 diagnostics). New files only; this fragment lists the edits of shared files that the merge step applies.",
+ "new_files": {
+  "src": ["src/pdeobs/bench/adapters/__init__.py", "src/pdeobs/bench/adapters/__main__.py", "src/pdeobs/bench/adapters/upstream.py",
+          "src/pdeobs/bench/adapters/external.py", "src/pdeobs/bench/adapters/cno.py", "src/pdeobs/bench/adapters/senseiver.py",
+          "src/pdeobs/bench/adapters/campaign.py", "src/pdeobs/bench/rino.py", "src/pdeobs/bench/rino_store.py", "src/pdeobs/bench/sdift.py",
+          "src/pdeobs/bench/analyses/sub.py", "src/pdeobs/bench/analyses/overlap.py", "src/pdeobs/bench/analyses/info_ext.py",
+          "src/pdeobs/bench/analyses/info_fix.py", "src/pdeobs/bench/analyses/e125.py"],
+  "tests": ["tests/test_bench_p2c_adapters.py", "tests/test_bench_p2c_rino.py", "tests/test_bench_p2c_sdift.py", "tests/test_bench_p2c_sub_overlap.py",
+            "tests/test_bench_p2c_info_ext.py", "tests/test_bench_p2c_e125.py"],
+  "docs": ["docs/bench_p2c.md"]
+ },
+ "decisions_defaults": {
+  "senseiver_vendoring": {"brief_number": 1, "design_doc_section5_number": 2, "default": "fail-closed adapter (tier A); nothing vendored; the PI decision stays open"},
+  "sdift": {"brief_number": 2, "design_doc_section5_number": 4, "default": "results-only readers + SDIFTPlugin protocol; no SDIFT code, no wrapper that imports the clone; label unqualified_local_adaptation"},
+  "rino_publication": {"brief_number": 3, "design_doc_section5_number": 5, "default": "implemented as a labelled adaptation; marked 'unpublished: PI decision 3 open'; RPB support labelled 'new, not evaluated'"},
+  "cno_classic_adapter_only": {"design_doc_section5_number": 3, "default": "adapter only (NVIDIA non-commercial activation); never vendored"}
+ },
+ "cards": {
+  "M05": {"status": "bench", "status_note": "fail-closed adapter: bench.adapters.cno.load(checkpoint, checkout=<your clone @6e765198>, lock=<upstream lock>); refuses without an attested checkout, on CPU (filtered_lrelu reference path) and without the CUDA toolchain; never vendored",
+          "implementation": "pdeobs.bench.adapters.cno", "api_today": "LIB (adapter)",
+          "source": {"upstream": "camlab-ethz/ConvolutionalNeuralOperator@6e765198aa02b56352e0a3437104b9d9e337176e (CNO2d_classic/CNOModule.py class CNO)", "ported_from": "rev8k/cno_up.py:20-71, rev8k/adapters.py:56-75,128-154, supp/train.py:144-159"},
+          "receipt_status": "pending (phase-2 GPU forward check, 3 checkpoints; R06 in phase 3)",
+          "notes": "upstream file digests are recorded once from the campaign clone (upstream lock, write-once); in_size = grid (ST5 patch) labelled 'new, not evaluated' when not 128"},
+  "M06": {"status": "bench", "status_note": "fail-closed adapter (the default of the open PI decision on vendoring): bench.adapters.senseiver.load(checkpoint, checkout=<your clone @e443eb0c>, lock=<upstream lock>); run-id token 'senseiver' resolves to senseiver_v2 (announced alias)",
+          "implementation": "pdeobs.bench.adapters.senseiver", "api_today": "LIB (adapter)",
+          "source": {"upstream": "OrchardLANL/Senseiver@e443eb0ca188b5e83a0e6ce5afb8db7d90393de1 (model.py, positional.py)", "ported_from": "rev8k/senseiver_up.py:18-78, rev8k/senseiver_v2.py:23-36, rev8k/adapters.py:47-51,112-125"},
+          "receipt_status": "pending (phase-2 GPU forward check, 3 checkpoints; R06 in phase 3)",
+          "notes": "needs einops (never installed by PDE-OBS: extra_site=); CPU replays of GPU-trained checkpoints are class T3"},
+  "M07": {"status": "bench", "status_note": "labelled adaptation 'RINO, PDE-OBS task adaptation (v2 dictionary), fidelity limits stated': bench.rino (port) + bench.rino_store (stored dictionaries / maps, replay, readers); v1 verdict adaptation_with_fidelity_gap, v2 verdict pending; unpublished: PI decision 3 open; RPB / any grid other than 128 labelled 'new, not evaluated'",
+          "implementation": "pdeobs.bench.rino", "api_today": "LIB (port)",
+          "source": {"ported_from": "reb/rino.py, rex/rino_qual.py, reb/common.py (sha256 values in pdeobs.bench.rino.SOURCES)"},
+          "receipt_status": "pending (R08: stored dictionaries and maps, class T2)",
+          "notes": "regrowth / retraining is class T4 (a reproduction, never an equivalence receipt); the paper-data fidelity check stays open (R1: download not approved; no fetch code)"},
+  "F05": {"status_note": "results-only readers (rev_sdift_v1, stageA_sdift/forecast5, FC5 SDIFT rows, Stage A verdict / admission) + SDIFTPlugin protocol for the user's own code; no upstream code, notebook, demo or weights",
+          "implementation": "pdeobs.bench.sdift", "api_today": "LIB (reader + protocol)",
+          "receipt_status": "pending (R17: T0 counts, ids, labels)",
+          "notes": "verdict unqualified_local_adaptation (s8 v1, v2); the label travels in the per-record 'policy' column; KS is a recorded gap; plugin predictions are named user_plugin:<name> and carry 'user plugin: not the campaign SDIFT'"},
+  "A02": {"status": "bench", "status_note": "bench.analyses.info_ext (REV-INFO-EXT port, reproduces its recorded defects) and bench.analyses.info_fix (X5-INFO I1-I10, the corrected analysis); I6 / I7 replays stay on the bridge",
+          "implementation": "pdeobs.bench.analyses.info_ext", "api_today": "LIB (port)",
+          "source": {"ported_from": "reb/analyze_information.py, reb/info.py, reb/information.py, 75f3de3:reproduce/october/analyze_information.py, rex/info_fix.py (sha256 values in info_ext.SOURCES / info_fix.SOURCES)"},
+          "receipt_status": "pending (R14, class T1)"},
+  "A04": {"status": "bench", "status_note": "bench.analyses.sub: arms, thinned masks (bench.thin), the four error kinds, repair fraction / unrepaired share intervals, verdicts and flags; diag:static_projection is a labelled secondary diagnostic",
+          "implementation": "pdeobs.bench.analyses.sub", "api_today": "LIB (port)",
+          "source": {"ported_from": "reb/sub_old.py, reb/sub_v2.py, reb/sub_aggregate.py, reb/sub_status.py, reb/fftsem.py, rex/stageF.py (sub, sub-thin)"},
+          "receipt_status": "pending (R12)"},
+  "A05": {"status": "bench", "status_note": "bench.analyses.overlap: exact hashes, exhaustive float64 FFT distances, banks, symmetry groups, two-sample statistics, provenance lineage; the M12 observation-only retrieval core (retrieve / select_on_dev)",
+          "implementation": "pdeobs.bench.analyses.overlap", "api_today": "LIB (port)",
+          "source": {"ported_from": "reb/overlap.py, reb/provenance.py, rex/stageF.py (overlap)"},
+          "receipt_status": "pending (R13)"},
+  "A07": {"status": "bench", "status_note": "bench.analyses.e125.run_e1: port of rev8k/rpbdiag.py (post hoc; OOD never selects anything)",
+          "implementation": "pdeobs.bench.analyses.e125", "api_today": "LIB (port)", "receipts": ["R07"], "receipt_status": "pending"},
+  "A08": {"status": "bench", "status_note": "bench.analyses.e125.run_e2: port of rev8k/dcscore.py over E03 (dc_split) + E06",
+          "implementation": "pdeobs.bench.analyses.e125", "api_today": "LIB (port)", "cohorts": ["oct_old", "oct_v2", "oct_v4"], "receipts": ["R03", "R04"],
+          "receipt_status": "pending"},
+  "F10": {"notes": "E5 composition served by bench.analyses.e125.run_e5 (diag:e5_compose_cov, diag:e5_compose_nearest; true_full = diag:true_u0_fullstate); the other diagnostics stay phase 2; never ranked"},
+  "O10": {"status_note": "port of reb.thin (operator, bench.thin); the SUB arms are in bench.analyses.sub (plan_arms, thinned_masks, evaluate_model)"},
+  "M12": {"permissions": ["P-FCST"], "notes": "numpy core in bench.analyses.overlap (retrieve, select_on_dev, retrieval_view); the method key is not wired yet (it forecasts frames 1-3 from frame 0: P-FCST, not P-STAT)"},
+  "M09": {"notes": "INFO-EXT covariance variants: bench.analyses.info_ext.covariance_variants; E1 kernels: bench.analyses.e125 (ridge_multi, cov_multi, pod_eig): deduplicate with part A's classical wrappers at the merge (byte-identical campaign lines)"},
+  "I04": {"notes": "dropping semantics of the grid verification: bench.analyses.sub.irfft2_drop / fft_context"},
+  "T02": {"notes": "campaign bridge for the old-data stack: bench.adapters.campaign (bundle oct; internal)"},
+  "T07": {"notes": "campaign bridge for the x5 runs: bench.adapters.campaign (bundles rex / reb; internal)"},
+  "A13": {"notes": "bridged through bench.adapters.campaign (internal) until the aggregates are frozen"}
+ },
+ "registry": {
+  "set_status": [
+   {"kind": "analyses", "key": "analysis:e5_compose", "status": "bench"},
+   {"kind": "diagnostics", "key": "diag:e5_compose_cov", "status": "bench"},
+   {"kind": "diagnostics", "key": "diag:e5_compose_nearest", "status": "bench"},
+   {"kind": "diagnostics", "key": "diag:rino_projection_floor", "status": "bench"},
+   {"kind": "diagnostics", "key": "diag:static_projection", "status": "bench"},
+   {"kind": "suites", "key": "suite:sub_grid", "status": "bench", "note": "arm declarations: pdeobs.bench.analyses.sub.suite('sub_grid') (a dict; ObservationSuite cannot hold a ThinSpec)"},
+   {"kind": "suites", "key": "suite:sub_v2", "status": "bench", "note": "arm declarations: pdeobs.bench.analyses.sub.suite('sub_v2')"}
+  ],
+  "add": [
+   {"kind": "policies", "key": "rule:rino_v1_develop", "component": "M07", "status": "bench", "note": "v1 recipe choice on development (reb/rino.py:566-570)"},
+   {"kind": "policies", "key": "rule:rino_v2_dictionary", "component": "M07", "status": "bench", "note": "v2 dictionary choice c0-c6 on validation (rex/rino_qual.py:1602-1607)"},
+   {"kind": "diagnostics", "key": "diag:oracle_full_u0", "component": "A05", "status": "bench", "method_status": "privileged_diagnostic", "note": "OVERLAP oracle arm (true full u0); P-ORACLE; never ranked"},
+   {"kind": "diagnostics", "key": "diag:oracle_full_u0_extended_bank", "component": "A05", "status": "bench", "method_status": "privileged_diagnostic", "note": "OVERLAP oracle arm on the extended bank; P-ORACLE; never ranked"}
+  ],
+  "notes": {"rule:rino_r6": "semantics now in bench.rino (r6_shortlist / r6_choose); drop the 'planned phase 2' note",
+            "method:retrieval_obs": "stays phase2 (method key not wired; numpy core in bench.analyses.overlap)",
+            "method:sdift_local": "stays results_only (require() keeps raising 'results-only')"}
+ },
+ "analyses": {
+  "dispatch": {
+   "sub": {"entry": "pdeobs.bench.analyses.sub:run"},
+   "overlap": {"entry": "pdeobs.bench.analyses.overlap:run"},
+   "info_ext": {"entry": "pdeobs.bench.analyses.info_ext:run"},
+   "info_fix": {"entry": "pdeobs.bench.analyses.info_fix:run"},
+   "e1_rpb_ood": {"entry": "pdeobs.bench.analyses.e125:run", "config_set": {"analysis": "e1_rpb_ood"}},
+   "e2_dc_transfer": {"entry": "pdeobs.bench.analyses.e125:run", "config_set": {"analysis": "e2_dc_transfer"}},
+   "e5_compose": {"entry": "pdeobs.bench.analyses.e125:run", "config_set": {"analysis": "e5_compose"}}
+  },
+  "note": "src/pdeobs/bench/analyses/__init__.py: extend PHASE1 (rename to EXECUTABLE) with these keys and dispatch to the entries; every entry returns a JSON-able dict"
+ },
+ "package_exports": {
+  "pdeobs.bench.__init__": "no eager import of the new modules (they stay torch-free at import but are large); document 'from pdeobs.bench import rino, rino_store, sdift' and 'from pdeobs.bench.adapters import cno, senseiver, campaign'",
+  "per_record_layouts": {"sdift": "pdeobs.bench.sdift:read_per_record", "rino": "pdeobs.bench.rino_store:read_per_record", "sub": "pdeobs.bench.analyses.sub:read_sub_per_record"}
+ },
+ "cli": [
+  {"subcommand": "adapters", "delegate": "pdeobs.bench.adapters.__main__:main", "argv": "passthrough", "help": "pinned upstream checkouts (pins, record-lock, verify), the cno_classic toolchain gate, the adapter forward check, campaign bundle hashes"},
+  {"subcommand": "analyze", "change": "help text: transfer_dc, deploy, info, sub, overlap, info_ext, info_fix, e1_rpb_ood, e2_dc_transfer, e5_compose"}
+ ],
+ "docs": {
+  "docs/bench.md": {"section_7": "replace 'no adapters for CNO classic or Senseiver' and the phase2 list (RINO, SUB, OVERLAP, INFO-EXT, E1 / E2 / E5) by a link to docs/bench_p2c.md; SDIFT stays results-only (now with readers and a plugin protocol)",
+                    "section_2_example": "B.require('method:cno_classic') now returns the M05 card (availability adapter); running it needs your checkout + an upstream lock"}
+ },
+ "tests_to_update": [
+  {"file": "tests/test_bench_catalog.py", "line": "79-80", "now": "pytest.raises(K.Unavailable, match='phase 2'): B.require('method:cno_classic')", "after_merge": "assert B.require('method:cno_classic').availability == 'adapter'; and pytest.raises(UpstreamUnpinned): pdeobs.bench.adapters.upstream.expected_digests(CNO_PIN, None)"},
+  {"file": "tests/test_bench_analyses.py", "line": "70-71", "now": "pytest.raises(B.Unavailable): B.analyze('overlap', {})", "after_merge": "use an analysis that stays phase 2, e.g. B.analyze('cost', {})"},
+  {"file": "experiments/expansion-20261110/api/PHASE1_RECEIPTS.md login check", "now": "require method:cno_classic -> rc 3", "after_merge": "rc 0 (the card is executable through the adapter); the adapter itself refuses without checkout + lock"}
+ ],
+ "labels": {
+  "method:rino_v1": {"display_name": "RINO, PDE-OBS task adaptation (v1)", "method_status": "labelled_adaptation", "verdict": "adaptation_with_fidelity_gap", "permissions": ["P-STAT", "P-FULLFIELD-TRAIN"], "publication": "unpublished: PI decision 3 open"},
+  "method:rino_v2": {"display_name": "RINO, PDE-OBS task adaptation (v2 dictionary), fidelity limits stated", "method_status": "labelled_adaptation", "verdict": "pending (r7v2)", "permissions": ["P-STAT", "P-FULLFIELD-TRAIN"], "publication": "unpublished: PI decision 3 open", "rpb": "new, not evaluated"},
+  "method:sdift_local": {"label": "unqualified_local_adaptation", "method_status": "unqualified", "permissions": ["P-FCST", "P-PRIOR-FRAMES"]},
+  "method:cno_classic": {"licence": "CNO MIT + NVIDIA Source Code License (non-commercial)", "redistribution": "never vendored"},
+  "method:senseiver_v2": {"run_id_token": "senseiver", "alias": "method:senseiver -> method:senseiver_v2 (announced)"}
+ },
+ "local_execution": "only git and ast.parse syntax checks (plus an ast-only static name scan) were run on the PC for this branch; two porting agents also ran stdlib-only python -I one-liners that read local JSON files to learn layouts (no project code, no numpy, nothing written)"
+}

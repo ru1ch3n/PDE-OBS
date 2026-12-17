@@ -173,6 +173,9 @@ def create_dataset(*, pde: str, out: str | Path, boundary: str = "periodic", set
     """
     if format.lower() not in CANONICAL_FORMATS:
         raise ValueError(f"unsupported dataset format {format!r}; canonical complete records use {CANONICAL_FORMATS}")
+    if str(pde).strip().lower() == "deepjeb" or source == "deepjeb":
+        raise ValueError("DeepJEB records are converted from the source files, not generated: use "
+                         "api.create_deepjeb_dataset(raw=<dir with FieldMesh/ and Field/>, out=<new dir>, component=...)")
     if source == "arrays":
         if arrays is None:
             raise ValueError("source='arrays' needs the arrays mapping")
@@ -225,6 +228,36 @@ def create_dataset(*, pde: str, out: str | Path, boundary: str = "periodic", set
     handle.generation = {"jobs": [j.to_dict() for j in jobs], "results": [asdict(r) for r in results],
                          "solver_version": __solver_version__, "pdeobs_version": __version__,
                          "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    handle.save(out_dir / "dataset.json")
+    return handle
+
+
+def create_deepjeb_dataset(raw: str | Path, out: str | Path, *, component: str = "stress", designs: Sequence[str] | None = None,
+                           max_designs: int | None = None, load_cases: Sequence[str] | None = None, axis: str | None = None,
+                           offsets_mm: Sequence[float] | None = None, resolution: int | Sequence[int] = 128,
+                           frame: Mapping[str, Sequence[float]] | None = None, split: Any = None, dtype: str = "float32",
+                           displacement_unit: str = "mm", overwrite: bool = False, progress: Any = None) -> DatasetHandle:
+    """Convert DeepJEB brackets (3-D finite-element solutions on complex geometry) into canonical section records.
+
+    ``raw`` holds the source's ``FieldMesh/<design>.h5`` and ``Field/<design>.csv`` (and ``Metadata/`` for the official
+    splits); nothing is downloaded here. One record = one design x load case x section plane of one field ``component``
+    (``x_disp``, ``y_disp``, ``z_disp``, ``resultant_disp`` or ``stress``) on a fixed grid (default 128 x 128 over the
+    common design frame); ``geometry`` is 1 outside the part. Records carry ``split`` per design, so train with
+    ``split="stored"``. ``split`` is ``holdout:<n designs>`` (default ``holdout:6``), ``deepjeb:random|latent|performance``,
+    ``all`` or ``{"train": [...], "test": [...]}``. See ``docs/geometry.md``.
+    """
+    from ..geometry import deepjeb as J
+
+    receipt = J.write_records(raw, out, component=component, designs=designs, max_designs=max_designs,
+                              load_cases=tuple(load_cases) if load_cases else J.LOAD_CASES, axis=axis or J.DEFAULT_AXIS,
+                              offsets_mm=tuple(offsets_mm) if offsets_mm else J.DEFAULT_OFFSETS_MM, resolution=resolution,
+                              frame=frame, split=J.DEFAULT_SPLIT if split is None else split, dtype=dtype,
+                              displacement_unit=displacement_unit, overwrite=overwrite, progress=progress)
+    out_dir = Path(out)
+    handle = _inspect([Path(p) for p in receipt["shards"]], source="deepjeb", root=out_dir)
+    handle.generation = {"converter": "pdeobs.geometry.deepjeb.write_records", "receipt": J.RECEIPT_NAME,
+                         "source": J.SOURCE, "component": component, "split": receipt["split"]["records"],
+                         "pdeobs_version": __version__, "created_utc": receipt["created_utc"]}
     handle.save(out_dir / "dataset.json")
     return handle
 

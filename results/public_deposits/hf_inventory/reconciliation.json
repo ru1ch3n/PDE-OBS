@@ -1592,5 +1592,58 @@
   "regular_files_hashed": 6031,
   "regular_files_not_fetched": 0,
   "fetch_failures": []
+ },
+ "excluded": {
+  "manifests": {
+   "manifest.json": {
+    "schema": "excluded",
+    "entries": 1392,
+    "present": 1392,
+    "present_bytes": 3594087140,
+    "digest_verified": 1392,
+    "listed_without_digest": 0,
+    "digest_unverified": [],
+    "missing": [],
+    "not_published": [],
+    "digest_mismatch": [],
+    "size_mismatch": [],
+    "absent_ok": 4,
+    "absent_present": [],
+    "inconsistent": [],
+    "code_files": {},
+    "views": {},
+    "notes": [],
+    "views_disagreeing": [],
+    "missing_count": 0,
+    "not_published_count": 0,
+    "digest_mismatch_count": 0,
+    "size_mismatch_count": 0,
+    "digest_unverified_count": 0,
+    "absent_present_count": 0
+   }
+  },
+  "covered_files": 1392,
+  "covered_bytes": 3594087140,
+  "uncovered": {
+   "card_or_doc": {
+    "files": 2,
+    "bytes": 5182,
+    "top_level": {
+     ".": 2
+    }
+   },
+   "manifest": {
+    "files": 1,
+    "bytes": 261658,
+    "top_level": {
+     ".": 1
+    }
+   }
+  },
+  "uncovered_other_paths": [],
+  "uncovered_other_count": 0,
+  "regular_files_hashed": 896,
+  "regular_files_not_fetched": 0,
+  "fetch_failures": []
  }
 }

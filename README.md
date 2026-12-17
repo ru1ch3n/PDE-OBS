@@ -81,7 +81,12 @@ Where the evidence is: run-level results and their manifests in [`results/revisi
 [`final_analyses/`](results/revision_october/final_analyses/); every main table bound to its data, models, protocol and
 scoring in [`paper_assets.json`](results/revision_october/paper_assets.json)); the V2 views, the confirmation set and the
 per-record errors in the dataset repository and the weights of all 663 scored runs (plus ten retrains from the public
-package) in the model repository, both under `october2026/` ([release scope](docs/public_release.md)).
+package) in the model repository, both under `october2026/`; the checkpoints of the 448 runs the release excluded on
+purpose (development screens, superseded plan blocks, failed and voided attempts; no score in any table) are archived
+in `ru1ch3n/PDE-OBS-excluded-checkpoints` ([release scope](docs/public_release.md)). The models of the November 2026
+studies (STATIC-5, FORECAST-5, PDE-FIND five-family, REAL-5, the DeepJEB demo) and the generated 1-D Kuramoto-Sivashinsky
+data are under `november2026/` of the same repositories; third-party data is not redistributed
+([sources and licences](THIRD_PARTY_NOTICES.md)).
 
 ## Reproduce the October results
 
@@ -442,6 +447,7 @@ the full run bundle are in [Reproducing the paper](docs/reproducing_the_paper.md
 | [Numerical solvers](docs/numerical_solvers.md) · [Data schema](docs/data_schema.md) · [Inference schema](docs/data_and_inference_schema.md) | How are records computed and stored? |
 | [Model parameters](docs/model_parameter_reference.md) · [Observation reference](docs/observation_reference.md) · [Checkpoint compatibility](docs/checkpoint_compatibility.md) | Generated reference tables |
 | [Extending PDE-OBS](docs/extending.md) | How do I add a PDE, a method or an observation view? |
+| [Bring your own measurement data](docs/measurements.md) | How do I run a PDE-OBS predictor on my own measured fields, and score it on a declared support? |
 | [Claims and limits](docs/claims_and_limits.md) | What does this release assert, and what does it explicitly not? |
 | [Testing checklist](docs/testing_checklist.md) | Which tests must pass, and what is out of scope? |
 
@@ -478,6 +484,9 @@ the pointers in this tree that are known to be stale.
 - [Add a method](docs/extending.md#how-do-i-add-a-new-method): the shape and information contracts a predictor must honor.
 - [Add a PDE or condition generator](docs/extending.md#how-do-i-add-a-new-pde-or-condition-generator): a solver, its settings and its provenance.
 - [Add a metric](docs/extending.md#how-do-i-add-a-new-metric), or [bring your own arrays](docs/extending.md#custom-physical-arrays-without-writing-a-solver) without writing a solver.
+- [Bring your own measurement data](docs/measurements.md): `pdeobs.measurements` takes measured fields on a regular 2-D grid
+  (prediction inputs and an optional, separate evaluation reference), predicts without a reference and scores on a declared
+  support; RealPDEBench Cylinder PIV is the worked integration example (`pdeobs.measurements.realpdebench`).
 
 Registration does not certify a plugin: a registered component has been imported, not validated.
 The `configs/` subdirectories are the legal values of each run axis; several of them are descriptive

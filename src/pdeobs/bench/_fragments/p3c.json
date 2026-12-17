@@ -1,0 +1,116 @@
+{
+ "schema": "pdeobs-bench-fragment/1",
+ "part": "p3c",
+ "title": "pdeobs.bench phase 3c: COST timing protocol (A06) and the T7 / E4 confirmation statistics (A10)",
+ "branch": "api-p3c",
+ "base_commit": "ba7517a",
+ "applies_to": ["src/pdeobs/bench/catalog.py", "src/pdeobs/bench/analyses/__init__.py", "src/pdeobs/bench/cli.py", "docs/bench.md",
+                "tests/test_bench_analyses.py", "tests/test_bench_catalog.py", "tests/test_bench_p2_merge.py"],
+ "new_files": {
+  "src": ["src/pdeobs/bench/analyses/cost.py", "src/pdeobs/bench/analyses/confirm.py", "src/pdeobs/bench/cli_p3c.py", "src/pdeobs/bench/_fragments/p3c.json"],
+  "tests": ["tests/test_bench_p3c_confirm.py", "tests/test_bench_p3c_cost.py", "tests/test_bench_p3c_fragment.py"],
+  "docs": ["docs/bench_p3c.md", "reproduce/bench/receipts_p3c.md"]
+ },
+ "merge_rules": [
+  "catalog.py: replace status / status_note / implementation / api_today / receipts / receipt_status / notes / source of the cards A06 and A10 (_c(...) calls); give A10 the cohorts listed here; licence, permissions and the other fields stay",
+  "catalog.py: receipt_status of both cards is \"planned (phase-3 cluster checks)\" until R04 / R19 have run",
+  "catalog.py: set the status of every registry entry below (existing keys) and its note",
+  "catalog.py: shared_cards: append note_append to the card's status_note (A14: to notes); never change their status, receipts or receipt_status",
+  "analyses/__init__.py: add PHASE3 = ('cost', 't7_confirm', 'e4_rpb_paired') to EXECUTABLE and the ENTRIES of analyses.dispatch below; docstring line 'phase 3, part c   cost (A06), t7_confirm / e4_rpb_paired (A10)'",
+  "cli.py: 'from . import cli_p3c'; call cli_p3c.add_parsers(sub) after cli_p2a.add_parsers(sub) and, before 'return 1', 'if a.cmd in cli_p3c.COMMANDS: return cli_p3c.dispatch(a)'; add the usage lines of the cli list below to the module docstring; the analyze help text gains cost, t7_confirm, e4_rpb_paired",
+  "docs/bench.md: insert the sections of docs/bench_p3c.md at the places named in docs.sections; apply docs.edits",
+  "tests: apply tests_to_update (A06 / A10 are executable after this merge; the 'still planned' examples move to analysis:static5, A13)",
+  "nothing in pdeobs.bench.__init__ changes (no eager import; document 'from pdeobs.bench.analyses import cost, confirm')"
+ ],
+ "modules": [
+  {"module": "pdeobs.bench.analyses.cost", "file": "src/pdeobs/bench/analyses/cost.py", "components": ["A06"], "shared_cards": ["A14", "F05"]},
+  {"module": "pdeobs.bench.analyses.confirm", "file": "src/pdeobs/bench/analyses/confirm.py", "components": ["A10"], "shared_cards": ["E06", "E08"]},
+  {"module": "pdeobs.bench.cli_p3c", "file": "src/pdeobs/bench/cli_p3c.py", "components": ["A06", "A10"]}
+ ],
+ "components": [
+  {"id": "A06", "key": "analysis:cost", "tier": "P", "status": "bench", "module": "pdeobs.bench.analyses.cost",
+   "functions": ["frozen_cost_def", "t8_protocol", "t8_tasks", "protocol_kind", "protocol_view", "protocol_digest", "pool_parents", "cost_estimate", "cost_plan",
+                 "freeze_cost", "sync", "timed", "time_input", "prebuilt", "time_inference", "time_whole", "pool_model_cost", "t8_gpu_model_cost",
+                 "training_cost", "t8_classical", "interp_cost", "t8_accuracy_check", "rino_cost", "rino_inputs", "SDIFTCostStages", "sdift_cost",
+                 "pf5_cost", "pf5_cost_family", "pf5_stage_seconds", "stage_seconds_csv", "check_stage_seconds", "read_accounting_rows",
+                 "record_kind", "record_protocol", "public_environment", "read_cost_record", "check_task_output", "check_stagef_output",
+                 "check_t8_output", "check_protocol", "environment", "run"],
+   "implementation": "pdeobs.bench.analyses.cost", "api_today": "LIB (protocol port)",
+   "status_note": "COST timing PROTOCOL (class T5; the numbers are environment records, never replayed): the frozen x5 definition (rex/stageF.py frozen_cost_def), the T8 protocol and task files (rev8k/costbench.py, plan8k/make_t78.py), plans and protocol digests (same plan -> same digest), the timers (one warm-up, synchronize, medians; pool input cold / warm, inference, whole at batch 1 / 32 / 128; T8 cold / warm / batch 1), T8 classical (cov_n1 + gappy POD; its mean error equals the N7 mean, T1), RINO and PF5 stage timers over bench.rino / bench.forecast, readers of the stored timing records (public view: no host, job, partition, path or GPU UUID), the PF5 stage seconds (pf5/aggregate.py table5_stages, T0) and accounting rows (identifying columns dropped), the R19 protocol check",
+   "receipts": ["R19"], "receipt_status": "planned (phase-3 cluster checks)",
+   "notes": "SDIFT: protocol and plugin hook only (sdift_cost times the user's own SDIFTCostStages and labels it bench.sdift.PLUGIN_LABEL); no SDIFT code; the campaign's SDIFT timings ran the unlicensed upstream internally and stay stored environment records (read_cost_record). The neural timers take the user's loader / prepare / forward callables (bench.load is planned). Training GPU-seconds are attributed (training_cost; indicative, never a method cost).",
+   "source": {"ported_from": "rev8k/costbench.py:22-169; rex/x5cost.py:37-291; rex/stageF.py:542,1240-1583,1620-1621; rex/stageD.py:53-75,999-1009; pf5/aggregate.py:24-26,348-363,436-503,539-549; plan8k/make_t78.py:14-37 (sha256 in pdeobs.bench.analyses.cost.SOURCES)"}},
+  {"id": "A10", "key": "analysis:t7_confirm", "tier": "P", "status": "bench", "module": "pdeobs.bench.analyses.confirm",
+   "functions": ["parse_pid", "resamples", "e4_resamples", "describe", "boot_mean", "paired", "ratio_ci", "t7_slice_seeds", "t7_load_neural",
+                 "t7_load_classical", "t7_inputs_from_tables", "check_blocks", "t7_population_checks", "t7_statistics", "t7_task", "t7_from_root",
+                 "stored_models", "t7_c1_rows", "write_t7_c1_csv", "read_t7_c1_csv", "compare_t7_c1", "e4_task", "e4_load", "e4_classical",
+                 "e4_inputs_from_table", "e4_population", "e4_population_checks", "e4_statistics", "e4_from_root", "e4_final", "published_e4",
+                 "compare_sections", "run_t7", "run_e4", "run"],
+   "implementation": "pdeobs.bench.analyses.confirm", "api_today": "LIB (port)",
+   "status_note": "T7 (rev8k/n7stats.py, verbatim): describe (n, missing / non-finite, mean, median, p90, p95, max, failure rate rel L2 >= 1, Skill_mu vs the training mean), the regime-stratified parent bootstrap shared by every method / view / seed of a slice (seed = the task seed + the slice's index in the sorted slice list), C1 (the 1,425 per-seed cov_n1 comparisons of label_t7_c1_1425.csv), C2 (D3 / C3, MXR3), C3 (grid jitter), C4 (NS nested K), C5 (V4-E); E4 (rev8k/rpbstats.py, verbatim): MXR2 vs the destination specialist, neural vs covariance / gappy POD / interpolation, FNO vs Voronoi-CNN + normaliser, ID and OOD separately (plain bootstrap, B 2000, seed 20261016); over E06 (bench.stats.resamples presets oct_t7 / rpb_e4, revision.stats.paired_difference) and E08 (PerRecordTable input routes); population guards refuse duplicated ids, incomplete blocks and changed denominators",
+   "receipts": ["R04"], "receipt_status": "planned (phase-3 cluster checks)", "cohorts": ["oct_v2", "oct_v4"],
+   "source": {"ported_from": "rev8k/n7stats.py:26-349; rev8k/rpbstats.py:18-101; plan8k/make_t78.py:21-23 (sha256 in pdeobs.bench.analyses.confirm.SOURCES)"}}
+ ],
+ "shared_cards": [
+  {"id": "E06", "owner": "phase 1", "module": "pdeobs.bench.analyses.confirm", "functions": ["resamples", "e4_resamples", "paired"],
+   "note_append": "the T7 / E4 statistics run on this engine (bench.analyses.confirm, A10): Slice = bench.stats.resamples with the campaign's regime strings (presets oct_t7 / rpb_e4), paired = revision.stats.paired_difference",
+   "registry_entries": []},
+  {"id": "E08", "owner": "phase 1", "module": "pdeobs.bench.analyses.confirm", "functions": ["t7_inputs_from_tables", "e4_inputs_from_table"],
+   "note_append": "per-record tables are an input route of the T7 / E4 analyses (bench.analyses.confirm.t7_inputs_from_tables / e4_inputs_from_table; the October exports need the regimes supplied)",
+   "registry_entries": []},
+  {"id": "A14", "owner": "phase 1 (results_only)", "module": "pdeobs.bench.analyses.cost", "functions": ["read_accounting_rows"],
+   "note_append": "the PF5 accounting rows reader drops account / user / job / node / path columns: bench.analyses.cost.read_accounting_rows (A06)",
+   "registry_entries": []},
+  {"id": "F05", "owner": "p2c", "module": "pdeobs.bench.analyses.cost", "functions": ["SDIFTCostStages", "sdift_cost"],
+   "note_append": "COST: the user's own SDIFT stages can be timed by bench.analyses.cost.sdift_cost (protocol only; PLUGIN_LABEL); no SDIFT code",
+   "registry_entries": []}
+ ],
+ "registry_entries": [
+  {"kind": "analyses", "key": "analysis:cost", "component": "A06", "status": "bench", "note": "pdeobs.bench.analyses.cost:run (modes protocol, plan, check, read, stages, t8_classical)"},
+  {"kind": "analyses", "key": "analysis:t7_confirm", "component": "A10", "status": "bench", "note": "pdeobs.bench.analyses.confirm:run (analysis t7_confirm)"},
+  {"kind": "analyses", "key": "analysis:e4_rpb_paired", "component": "A10", "status": "bench", "note": "pdeobs.bench.analyses.confirm:run (analysis e4_rpb_paired)"}
+ ],
+ "analyses": {
+  "dispatch": {
+   "cost": {"entry": "pdeobs.bench.analyses.cost:run"},
+   "t7_confirm": {"entry": "pdeobs.bench.analyses.confirm:run", "config_set": {"analysis": "t7_confirm"}},
+   "e4_rpb_paired": {"entry": "pdeobs.bench.analyses.confirm:run", "config_set": {"analysis": "e4_rpb_paired"}}
+  },
+  "note": "src/pdeobs/bench/analyses/__init__.py: PHASE3 = ('cost', 't7_confirm', 'e4_rpb_paired'); EXECUTABLE = PHASE1 + PHASE2 + PHASE3; ENTRIES 'cost': ('cost', None), 't7_confirm': ('confirm', 't7_confirm'), 'e4_rpb_paired': ('confirm', 'e4_rpb_paired'); every entry returns a JSON-able dict"
+ },
+ "init_exports": {"modules": [], "note": "no eager import; document 'from pdeobs.bench.analyses import cost, confirm' (numpy only at import)"},
+ "cli": [
+  {"command": "python -m pdeobs.bench confirm t7 --task T7_TASK.json (--root OCT | --neural F [--classical F] [--regimes F]) [--stored-t7 t7.json] [--c1-csv label_t7_c1_1425.csv] [--exclude-models not_in_stored|IDS] [--slice-seeds JSON] [--lenient] --out <new dir>",
+   "api": "pdeobs.bench.analyses.confirm.run_t7", "implementation": "pdeobs.bench.cli_p3c.dispatch"},
+  {"command": "python -m pdeobs.bench confirm e4 (--root OCT | --id-test F --ood F [--v4-id F] [--v4-ood F]) [--task E4_TASK.json] [--published F|none] [--stored-e4 e4.json] [--lenient] --out <new dir>",
+   "api": "pdeobs.bench.analyses.confirm.run_e4", "implementation": "pdeobs.bench.cli_p3c.dispatch"},
+  {"command": "python -m pdeobs.bench cost protocol|plan|check|read|stages|t8-classical|freeze ... [--out <new dir>]",
+   "api": "pdeobs.bench.analyses.cost.run (freeze: freeze_cost)", "implementation": "pdeobs.bench.cli_p3c.dispatch",
+   "note": "exit 0 pass / no comparison, 1 partial / not_found, 2 fail; also standalone: python -m pdeobs.bench.cli_p3c"}
+ ],
+ "docs": {"file": "docs/bench_p3c.md", "merge_into": "docs/bench.md",
+          "sections": [{"from": "Confirmation statistics T7 and E4", "after": "## 6. Per-record tables, statistics, rules and analyses"},
+                       {"from": "Cost timing", "after": "## 6. Per-record tables, statistics, rules and analyses"},
+                       {"from": "Status of part 3c", "into": "## 8. Status, limits and what remains"}],
+          "edits": [{"line": 48, "now": "B.require(\"analysis:cost\")                       # raises Unavailable: still planned",
+                     "after_merge": "B.require(\"analysis:static5\")                    # raises Unavailable: a bridge until the aggregates are frozen"},
+                    {"section": "## 6", "now": "B.analyze(key, config, out=...) runs every one of them.", "after_merge": "append: Phase 3c: cost (A06, the COST protocol), t7_confirm / e4_rpb_paired (A10) ([bench_p3c.md](bench_p3c.md))."},
+                    {"section": "## 7 table", "add_row": "| 3c | [bench_p3c.md](bench_p3c.md) | `bench.analyses.cost`, `bench.analyses.confirm`, `bench.cli_p3c` | A06, A10 | `python -m pdeobs.bench confirm t7 / e4`; `python -m pdeobs.bench cost protocol / plan / check / read / stages / t8-classical / freeze` |"},
+                    {"section": "## 8", "now": "COST (A06), the T7 / E4 confirmation analyses (A10),", "after_merge": "remove both from the 'still planned' list"}]},
+ "tests": [
+  {"file": "tests/test_bench_p3c_confirm.py", "synthetic": 14, "gated": {"PDEOBS_CAMPAIGN_CODE": "rev8k.n7stats / rev8k.rpbstats on a synthetic October root (separate process), equal outputs",
+                                                                         "PDEOBS_BENCH_OCT_ROOT (+ PDEOBS_BENCH_T7_TASK, PDEOBS_BENCH_T7_JSON, PDEOBS_BENCH_T7_C1_CSV, PDEOBS_BENCH_E4_JSON)": "R04: T7 and E4 from the stored per-record files"}},
+  {"file": "tests/test_bench_p3c_cost.py", "synthetic": 17, "gated": {"PDEOBS_BENCH_REX_RESULTS": "R19: the stored x5 COST tree", "PDEOBS_BENCH_OCT_ROOT": "R19: the T8 task files and outputs",
+                                                                      "PDEOBS_PF5_RESULTS + PDEOBS_PF5_AGG_RUNS + PDEOBS_REV_PDEFIND": "R19: the PF5 stage-seconds table (T0)"}},
+  {"file": "tests/test_bench_p3c_fragment.py", "synthetic": 2, "after_merge": 1, "gated": {}}
+ ],
+ "tests_to_update": [
+  {"file": "tests/test_bench_analyses.py", "line": "70-71", "now": "pytest.raises(B.Unavailable): B.analyze('cost', {})", "after_merge": "B.analyze('static5', {}) (A13 stays phase 2)"},
+  {"file": "tests/test_bench_catalog.py", "line": "86-87", "now": "pytest.raises(K.Unavailable, match='phase 2'): B.require('analysis:cost')", "after_merge": "B.require('analysis:static5')"},
+  {"file": "tests/test_bench_p2_merge.py", "line": "17-18", "now": "STAY holds 'A06': 'phase2' and 'A10': 'phase2'", "after_merge": "drop A06 and A10 from STAY (part 3c makes them bench)"},
+  {"file": "tests/test_bench_p2_merge.py", "line": "136", "now": "cli.main(['require', 'analysis:cost']) == 3", "after_merge": "cli.main(['require', 'analysis:static5']) == 3; and cli.main(['require', 'analysis:cost']) == 0"}
+ ],
+ "receipts": {"file": "reproduce/bench/receipts_p3c.md", "R04": "T7 (1,425 C1 rows vs label_t7_c1_1425.csv; t7.json sections) and E4 (vs e4.json and the published e4_rpb_paired_bootstrap.json), class T1 exact, gate 1e-12",
+              "R19": "COST protocol identity (frozen_cost.json, the 20261110T085936Z plan, the outputs, the T8 task files and outputs), class T5; T8 accuracy (T1) and the PF5 stage-seconds bytes (T0) as deterministic parts"},
+ "local_execution": "only git, sha256sum / grep / ls on local copies of the campaign code and stored artefacts, and ast.parse syntax checks of the new files were run on the PC for this branch; one stdlib-only 'python -I' one-liner listed the top-level keys of a local JSON digest (no project code, no numpy, nothing written). No test was run."
+}

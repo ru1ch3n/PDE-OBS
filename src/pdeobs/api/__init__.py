@@ -13,14 +13,21 @@ Trainer and strict scorer::
     bundle = api.predict(predictor, package, horizon=3)          # no target needed
     score = api.evaluate(bundle, targets)                         # strict score when a target exists
 
+Complex geometry (DeepJEB 3-D brackets, converted from the user's copy of the source into 128x128 section records;
+``geometry`` = 1 outside the part, records carry a per-design ``split``)::
+
+    data = api.create_deepjeb_dataset(raw="DeepJEB", out="demo/deepjeb-stress", component="stress")
+    run = api.train(data, task="recovery", model="transolver", preset="paper", observation="paper:R50",
+                    split="stored", budget={"epochs": 100}, out="demo/deepjeb-transolver")
+
 Every operation prints/saves its resolved configuration.  Loading data or a
 model never trains; training always requires an explicit budget.
 """
 from __future__ import annotations
 
 from .artifacts import ModelArtifact, Predictor, load_artifact, load_legacy_checkpoint, load_predictor, save_artifact
-from .data import (DatasetHandle, InferenceInput, create_dataset, create_dataset_from_arrays, inference_input_from_dataset,
-                   load_dataset)
+from .data import (DatasetHandle, InferenceInput, create_dataset, create_dataset_from_arrays, create_deepjeb_dataset,
+                   inference_input_from_dataset, load_dataset)
 from .evaluate import build_contract, evaluate, evaluate_records, evaluate_views
 from .infer import PredictionBundle, predict
 from .models import (ModelConfig, build as build_model, check_grid_compatibility, count_parameters, describe_model,

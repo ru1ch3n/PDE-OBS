@@ -99,3 +99,26 @@ This repository provides an original benchmark harness. It **does not redistribu
   (md5 268a51a9c90f4ee01cd0c1495664ec25) from Zenodo; `pdeobs.revision.external.rpb` converts the two
   Poisson files without changing values and keeps the authors' train / validation / test / OOD split.
   Results derived from these data must attribute the source.
+- Also the RPB setting of the November 2026 STATIC-5 study; its models are under `november2026/models/static5/` of
+  `ru1ch3n/PDE-OBS` (weights only; no RPB data).
+
+## RealPDEBench Cylinder, measured branch - November 2026 (`pdeobs.measurements`, REAL-5)
+- Data record (Hugging Face dataset, revision 0ae44260):
+  ```text
+  https://huggingface.co/datasets/AI4Science-WestlakeU/RealPDEBench
+  ```
+- Paper: arXiv:2601.01829.
+- Licence: CC BY-NC 4.0 (data). PDE-OBS does **not** redistribute these data; `pdeobs.measurements.realpdebench`
+  converts a local copy of the measured cylinder branch. The REAL-5 weights under `november2026/models/real5/` of
+  `ru1ch3n/PDE-OBS` were trained on these data. Results derived from these data must attribute the source.
+
+## DeepJEB - November 2026 (`pdeobs.geometry`, DeepJEB demo)
+- Data record (Hugging Face dataset, v1.0):
+  ```text
+  https://huggingface.co/datasets/KAIST-SmartDesignLab/DeepJEB
+  ```
+- Paper: Hong, Kwon, Shin, Park and Kang, DeepJEB: 3D Deep Learning-Based Synthetic Jet Engine Bracket Dataset,
+  Journal of Mechanical Design 147(4), 041703 (2025).
+- Licence: ODC-By (attribution required). PDE-OBS does **not** redistribute DeepJEB data;
+  `pdeobs.api.create_deepjeb_dataset` converts a local copy, and derived records keep the attribution duty. The DeepJEB
+  demo models under `november2026/models/deepjeb/` of `ru1ch3n/PDE-OBS` were trained on records derived from it.
