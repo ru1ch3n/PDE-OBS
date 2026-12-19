@@ -96,11 +96,17 @@
   `ru1ch3n/PDE-OBS` points to it (2026-11-03).
 - Hugging Face, `november2026/` (2026-12-17): the models of the November 2026 studies in `ru1ch3n/PDE-OBS` (STATIC-5,
   FORECAST-5, the PDE-FIND five-family baselines, REAL-5, four normaliser retrains, the DeepJEB demo, and the result-level
-  SDIFT / RINO / PDE-FIND / KS-control models; one `models_manifest.part-<X>.json` per upload part), their development
+  RINO / PDE-FIND / KS-control models; one `models_manifest.part-<X>.json` per upload part, parts A-D), their development
   screens in `ru1ch3n/PDE-OBS-excluded-checkpoints` (`manifest.november2026.part-<X>.json`) and the generated native 1-D
   Kuramoto-Sivashinsky data in the dataset `ru1ch3n/PDE-OBS` (`november2026/ks1d/`, `data_manifest.part-A.json`). Every
   file was checked against its manifest without credentials after the upload. Third-party data (RPB, RealPDEBench,
   DeepJEB) is not redistributed; `THIRD_PARTY_NOTICES.md` and the cards name each source and licence.
+- Hugging Face, `november2026/` (2026-12-19): the SDIFT pipeline weights were withdrawn. The upstream SDIFT code has no
+  licence and `pdeobs.bench.sdift` lists the weights of SDIFT pipelines as never redistributed, yet 40 `ftm.pt` / `gpsd.pt`
+  files had been uploaded under `november2026/results/sdift/` (parts A and C on 2026-12-17, part B on 2026-12-19; part B
+  held only such files). They were deleted from the model repository and their stored files removed; `not_included` of
+  `models_manifest.part-A.json` / `-B` / `-C` lists each with its SHA-256, size and the reason. The model card no longer
+  lists SDIFT result groups. Every other November file is unchanged.
 - `results/public_deposits/release_test_receipt_20261028.json`: receipt of the release test of 2026-10-28 (fresh virtual environments
   from the built wheel; public data, weights and per-record exports fetched without credentials): every step's exit code against its
   expectation, pytest 758 passed, the built-in scores equal to the 2026-10-27 values, both replays `agrees` with the per-record

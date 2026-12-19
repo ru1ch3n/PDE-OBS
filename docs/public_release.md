@@ -120,11 +120,15 @@ the queue-ledger status, the de-identified failure record and the original and r
 were truncated and are therefore not included. None of these checkpoints contributes a score to the result tables (the
 failed attempts appear there as failure rows only); the archive completes the campaign's record.
 
-**November 2026 deposits (2026-12-17).** The models of the November 2026 studies are under `november2026/` of
-`ru1ch3n/PDE-OBS`: run-level weights-only models (`models/<collection>/<run_id>/`: STATIC-5, FORECAST-5, the PDE-FIND
-five-family baselines, REAL-5, four normaliser retrains; `models/deepjeb/`: the DeepJEB demo) and the result-level models
-(`results/`: SDIFT, RINO, PDE-FIND encoders, KS controls), listed with their SHA-256 and size in
-`models_manifest.part-<X>.json`, one per upload part. Their development screens are under `november2026/` of
+**November 2026 deposits (2026-12-17; SDIFT withdrawn 2026-12-19).** The models of the November 2026 studies are under
+`november2026/` of `ru1ch3n/PDE-OBS`: run-level weights-only models (`models/<collection>/<run_id>/`: STATIC-5,
+FORECAST-5, the PDE-FIND five-family baselines, REAL-5, four normaliser retrains; `models/deepjeb/`: the DeepJEB demo)
+and the result-level models (`results/`: RINO, PDE-FIND encoders, KS controls), listed with their SHA-256 and size in
+`models_manifest.part-<X>.json`, one per upload part (A-D). No SDIFT pipeline weights are published: the upstream SDIFT
+code has no licence ([`pdeobs.bench.sdift`](bench_p2c.md)). The 40 SDIFT files (`ftm.pt` / `gpsd.pt`) uploaded under
+`results/sdift/` on 2026-12-17 (parts A and C) and 2026-12-19 (part B, which held only such files) were withdrawn on
+2026-12-19 and their stored files deleted; `not_included` of the part manifests lists each with its SHA-256, size and
+the reason. The development screens of the November studies are under `november2026/` of
 `ru1ch3n/PDE-OBS-excluded-checkpoints` (`manifest.november2026.part-<X>.json`). The generated native 1-D
 Kuramoto-Sivashinsky data is `november2026/ks1d/` of the dataset `ru1ch3n/PDE-OBS` (`data_manifest.part-A.json`). After
 the upload every file was checked against its manifest without credentials (LFS SHA-256 or git blob id and size). The

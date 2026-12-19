@@ -85,7 +85,10 @@ package) in the model repository, both under `october2026/`; the checkpoints of 
 purpose (development screens, superseded plan blocks, failed and voided attempts; no score in any table) are archived
 in `ru1ch3n/PDE-OBS-excluded-checkpoints` ([release scope](docs/public_release.md)). The models of the November 2026
 studies (STATIC-5, FORECAST-5, PDE-FIND five-family, REAL-5, the DeepJEB demo) and the generated 1-D Kuramoto-Sivashinsky
-data are under `november2026/` of the same repositories; third-party data is not redistributed
+data are under `november2026/` of the same repositories (upload parts A-D, one manifest per part, every file checked
+against its manifest after the upload). SDIFT pipeline weights are not published: the upstream SDIFT code has no licence,
+and the 40 SDIFT files that were in the model repository from 2026-12-17 to 2026-12-19 (all of part B, some of parts A
+and C) were withdrawn; the part manifests list them under `not_included`. Third-party data is not redistributed
 ([sources and licences](THIRD_PARTY_NOTICES.md)).
 
 ## Reproduce the October results
